@@ -59,7 +59,9 @@
     "build:check": "LAB_SESSION_SECRET=$(openssl rand -hex 32) ANTHROPIC_API_KEY=build-check-placeholder PRODUCTS_API_URL=http://localhost.invalid/products vite build",
     "playwright:install": "PLAYWRIGHT_BROWSERS_PATH=0 playwright install chromium-headless-shell",
     "app:test": "node scripts/app-test.mjs",
-    "app:serve": "node tools/lab-app/server.mjs"
+    "app:serve": "node tools/lab-app/server.mjs",
+    "decision:lint": "node scripts/decision-lint.mjs",
+    "decision:test": "node scripts/decision-lint-test.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/ext-apps": "^1.7.5",
