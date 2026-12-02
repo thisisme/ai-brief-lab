@@ -63,7 +63,8 @@
     "decision:lint": "node scripts/decision-lint.mjs",
     "decision:test": "node scripts/decision-lint-test.mjs",
     "lab:health": "node scripts/lab-health.mjs",
-    "lab-health:test": "node scripts/lab-health-test.mjs"
+    "lab-health:test": "node scripts/lab-health-test.mjs",
+    "session:context:test": "node scripts/session-context-test.mjs"
   },
   "devDependencies": {
     "@modelcontextprotocol/ext-apps": "^1.7.5",

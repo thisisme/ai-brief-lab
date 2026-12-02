@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { pickScripts, summarize } from './lab-health.mjs';
+import { mergeResults, pickScripts, summarize } from './lab-health.mjs';
 
 let failed = 0;
 const check = (name, cond) => {
@@ -40,6 +40,21 @@ check('lab-health.json counts 2 not passing', report.failing === 2 && report.res
 
 const ok = spawnSync(process.execPath, [cli, '--root', dir, '--only', 'good:test'], { encoding: 'utf8' });
 check('--only good:test exits 0', ok.status === 0 && /1 script\(s\), 0 not passing/.test(ok.stdout));
+const merged = JSON.parse(readFileSync(join(dir, 'lab-health.json'), 'utf8'));
+check(
+	'--only keeps the other rows and recounts',
+	merged.results.map((r) => r.script).join() === 'bad:test,good:test,slow:test' && merged.failing === 2
+);
+check(
+	'--only keeps the full run date and adds updatedAt',
+	merged.generatedAt === report.generatedAt && merged.updatedAt > report.generatedAt
+);
+check(
+	'mergeResults replaces a row and keeps order',
+	mergeResults([{ script: 'b', status: 'fail' }, { script: 'c' }], [{ script: 'b', status: 'pass' }, { script: 'a' }])
+		.map((r) => `${r.script}${r.status ? `:${r.status}` : ''}`)
+		.join() === 'a,b:pass,c'
+);
 rmSync(dir, { recursive: true });
 
 console.log(failed ? `lab-health-test: ${failed} failed` : 'lab-health-test: all passed');

@@ -24,6 +24,21 @@ export function summarize(output) {
 	};
 }
 
+export function mergeResults(previous, fresh) {
+	const by = new Map(previous.map((r) => [r.script, r]));
+	for (const r of fresh) by.set(r.script, r);
+	return [...by.values()].sort((a, b) => (a.script < b.script ? -1 : 1));
+}
+
+function readReport(file) {
+	try {
+		const report = JSON.parse(readFileSync(file, 'utf8'));
+		return { generatedAt: report.generatedAt, results: Array.isArray(report.results) ? report.results : [] };
+	} catch {
+		return { results: [] }; // no report yet, or not JSON
+	}
+}
+
 function runOne(root, name, timeoutMs) {
 	return new Promise((done) => {
 		const start = Date.now();
@@ -73,7 +88,17 @@ async function main() {
 		console.log(`${r.status.padEnd(7)} ${name.padEnd(22)} ${secs}s  ${r.ok} ok, ${r.fail} FAIL`);
 	}
 	const failing = results.filter((r) => r.status !== 'pass').length;
-	const report = { generatedAt: new Date().toISOString(), node: process.version, failing, results };
+	// --only updates its own row and keeps the others, and the date, of the last full run.
+	const now = new Date().toISOString();
+	const prev = opt('--only') ? readReport(out) : null;
+	const rows = prev ? mergeResults(prev.results, results) : results;
+	const report = {
+		generatedAt: prev?.generatedAt ?? now,
+		...(prev && { updatedAt: now }),
+		node: process.version,
+		failing: rows.filter((r) => r.status !== 'pass').length,
+		results: rows
+	};
 	writeFileSync(out, JSON.stringify(report, null, '\t') + '\n');
 	console.log(`lab-health: ${results.length} script(s), ${failing} not passing`);
 	process.exit(failing ? 1 : 0);
