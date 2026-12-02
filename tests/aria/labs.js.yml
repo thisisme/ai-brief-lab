@@ -1,0 +1,9 @@
+- heading "Lab health" [level=1]
+- paragraph: 1 of 2 passing · 2026-12-02T09:00:00.000Z
+- list:
+  - listitem:
+    - code: app:test
+    - text: ": pass (11 ok, 0 FAIL)"
+  - listitem:
+    - code: watch:test
+    - text: ": fail (3 ok, 5 FAIL)"
