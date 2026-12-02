@@ -36,3 +36,4 @@ data/user-profiles.json
 .venv-skills/
 dist/
 tools/php-mcp/vendor/
+lab-health.json

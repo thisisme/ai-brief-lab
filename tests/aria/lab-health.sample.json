@@ -1,0 +1,9 @@
+{
+	"generatedAt": "2026-12-02T09:00:00.000Z",
+	"node": "v24.19.0",
+	"failing": 1,
+	"results": [
+		{ "script": "app:test", "status": "pass", "exit": 0, "ms": 1300, "ok": 11, "fail": 0, "last": "app-test: all passed" },
+		{ "script": "watch:test", "status": "fail", "exit": 1, "ms": 20000, "ok": 3, "fail": 5, "last": "watch-test: FAILED" }
+	]
+}

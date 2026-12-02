@@ -31,19 +31,18 @@ if (!existsSync(join(root, 'build/elements.js'))) {
 	process.exit(1);
 }
 
-const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', root], { stdio: 'ignore' });
+// labs.php shows lab-health.json, which changes every run; snapshot a fixed sample instead.
+const server = spawn('php', ['-S', `127.0.0.1:${port}`, '-t', root], {
+	stdio: 'ignore',
+	env: { ...process.env, LAB_HEALTH_FILE: join(baseDir, 'lab-health.sample.json') }
+});
 const stop = () => server.kill();
 process.on('exit', stop);
 for (let i = 0; i < 50; i++) {
 	try { await fetch(`http://127.0.0.1:${port}/`); break; } catch { await new Promise((r) => setTimeout(r, 100)); }
 }
 
-let browser;
-try {
-	browser = await chromium.launch();
-} catch {
-	browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
-}
+const browser = await chromium.launch();
 
 async function snapshot(page, js) {
 	const ctx = await browser.newContext({ javaScriptEnabled: js });
